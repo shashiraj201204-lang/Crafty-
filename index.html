@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#160c10">
+<title>XIRUS MODZ V6 · Control Center</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap');
+:root{
+  color-scheme:dark;--bg:#10090c;--surface:#211319;--surface2:#2d1a22;
+  --pink:#ff5b9d;--pink2:#ff9fc2;--brown:#986a58;--text:#fff1f5;
+  --muted:#b99da7;--line:rgba(255,139,185,.2);--green:#67e5a4;
+  --yellow:#ffd17b;--red:#ff7187;--mono:"Space Mono",monospace;
+  --shadow:0 18px 55px rgba(0,0,0,.32)
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{min-height:100vh;color:var(--text);font-family:Inter,system-ui,sans-serif;
+ background:radial-gradient(700px circle at 4% 0%,rgba(255,91,157,.13),transparent 60%),
+ radial-gradient(650px circle at 100% 90%,rgba(152,106,88,.17),transparent 60%),var(--bg)}
+button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}
+button{color:inherit;cursor:pointer}a{color:inherit;text-decoration:none}
+#ambient{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.orb{position:absolute;border-radius:50%;filter:blur(85px);opacity:.17;animation:drift 18s ease-in-out infinite alternate}
+.orb.a{width:330px;height:330px;background:#ff4f91;top:-130px;left:-100px}
+.orb.b{width:390px;height:390px;background:#995b49;right:-180px;bottom:-130px;animation-delay:-7s}
+.orb.c{width:230px;height:230px;background:#ff8eb5;left:48%;top:45%;animation-delay:-11s}
+@keyframes drift{to{transform:translate(70px,55px) scale(1.2)}}
+#loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#10090c;transition:opacity .5s,visibility .5s}
+#loader.hide{opacity:0;visibility:hidden}
+.loader-inner{text-align:center}.loader-logo{font-size:39px;font-weight:900;letter-spacing:8px;color:var(--pink);text-shadow:0 0 28px #ff5b9d;animation:pulse 1.4s infinite}
+.loader-ring{width:48px;height:48px;margin:22px auto;border:3px solid #ffffff16;border-top-color:var(--pink);border-right-color:var(--brown);border-radius:50%;animation:spin .8s linear infinite}
+.loader-caption{font:10px var(--mono);letter-spacing:2px;color:var(--muted)}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.05);text-shadow:0 0 42px var(--pink)}}
+.app{width:min(1450px,100%);margin:auto;padding:18px}
+.glass{background:linear-gradient(145deg,rgba(62,37,45,.73),rgba(29,17,22,.82));border:1px solid var(--line);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:19px;box-shadow:var(--shadow),inset 0 1px #ffffff0d}
+.topbar{position:sticky;top:9px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 19px;background:rgba(25,14,18,.9)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-logo{width:47px;height:47px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(140deg,#ff78ac,#78494a);border:1px solid #ffffff40;font-size:21px;font-weight:900;box-shadow:0 0 24px #ff5b9d40;animation:logoFloat 3s ease-in-out infinite}
+@keyframes logoFloat{50%{transform:translateY(-4px) rotate(4deg)}}
+.brand-title{font-size:16px;font-weight:900;letter-spacing:2px}.brand-title span{color:var(--pink)}
+.brand-sub{font:9px var(--mono);color:var(--muted);letter-spacing:1px;margin-top:4px}
+.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.status-pill,.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#ff5b9d12;border-radius:30px;padding:8px 11px;color:var(--pink2);font:10px var(--mono)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:blink 1.5s infinite}
+.dot.offline{background:var(--red);box-shadow:0 0 10px var(--red)}
+@keyframes blink{50%{opacity:.3}}
+.nav{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:9px;margin:15px 0}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{flex:0 0 auto;border:1px solid transparent;border-radius:12px;padding:11px 14px;background:#ffffff06;color:var(--muted);font-size:11px;font-weight:800;transition:.25s}
+.nav-btn:hover{border-color:var(--line);color:white;transform:translateY(-2px)}
+.nav-btn.active{color:white;background:linear-gradient(110deg,#ff5b9d35,#986a5838);border-color:#ff5b9d80;box-shadow:0 0 18px #ff5b9d18}
+.page{display:none;animation:pageIn .38s ease both}.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px);filter:blur(3px)}to{opacity:1;transform:none;filter:blur(0)}}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 2px 17px}
+.page-title{font-size:22px;font-weight:900}.page-title span{color:var(--pink)}
+.page-desc{font-size:11px;color:var(--muted);margin-top:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;border-radius:11px;border:1px solid var(--line);background:#ffffff08;color:var(--text);font-size:11px;font-weight:800;transition:transform .2s,border-color .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--pink);box-shadow:0 5px 20px #ff5b9d20}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-primary{background:linear-gradient(120deg,#e94c8c,#874d50);border-color:#ffffff35}
+.btn-danger{background:#ff47651b;border-color:#ff476566}.btn-success{background:#67e5a416;border-color:#67e5a455}
+.btn.active{border-color:var(--pink);color:var(--pink2)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.kpi{position:relative;overflow:hidden;padding:17px;min-height:119px;transition:.25s}
+.kpi:hover{transform:translateY(-4px);border-color:#ff5b9d77}
+.kpi:after{content:"";position:absolute;width:90px;height:90px;right:-40px;bottom:-45px;border-radius:50%;background:#ff5b9d22;filter:blur(15px)}
+.kpi-label{font-size:9px;color:var(--muted);font-weight:800;letter-spacing:1px}
+.kpi-icon{float:right;font-size:17px}.kpi-value{font:900 25px var(--mono);margin-top:16px;position:relative;z-index:1}
+.pink{color:var(--pink2)}.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}.brown{color:#d6a08d}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{padding:19px;margin-bottom:14px;min-width:0}
+.card-title{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;font-weight:900;margin-bottom:14px}
+.card-sub{font-size:10px;color:var(--muted);margin-top:5px}
+.divider{height:1px;background:var(--line);margin:14px 0}
+.stat-list{font:11px/2 var(--mono);color:var(--muted);overflow-wrap:anywhere}.stat-list strong{color:white}
+.control-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.progress{height:8px;background:#ffffff0d;border-radius:30px;overflow:hidden;margin:12px 0}
+.progress-fill{height:100%;width:0;border-radius:30px;background:linear-gradient(90deg,#a95870,#ff5b9d,#ffc1d6);box-shadow:0 0 13px #ff5b9d55;transition:width .55s ease}
+.slot-card{padding:18px;min-width:0;transition:.25s}.slot-card:hover{border-color:#ff5b9d80;transform:translateY(-3px)}
+.slot-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.slot-name{font:700 12px var(--mono);color:var(--pink2)}
+.slot-meta{font:10px/1.9 var(--mono);color:var(--muted);margin-top:13px;overflow-wrap:anywhere}
+.slot-meta strong{color:white}
+.slot-foot{display:flex;justify-content:space-between;gap:8px;font:9px var(--mono);color:var(--muted)}
+.field{min-width:0;flex:1}.field label{display:block;font-size:9px;color:var(--muted);font-weight:800;letter-spacing:1px;margin-bottom:8px}
+.input{width:100%;padding:12px 13px;border-radius:11px;border:1px solid #ff8bb93b;background:#10090ccc;color:white;outline:none;font:11px var(--mono);transition:.2s}
+.input:focus{border-color:var(--pink);box-shadow:0 0 16px #ff5b9d20}.input::placeholder{color:#806b73}
+.console{height:430px;overflow:auto;background:#090609e8;border:1px solid #ff8bb928;border-radius:13px;padding:13px;font:10px/1.8 var(--mono);scrollbar-width:thin;scrollbar-color:#9b536a transparent}
+.log-line{padding:3px 1px;border-bottom:1px solid #ffffff08;overflow-wrap:anywhere;animation:logIn .2s ease}
+@keyframes logIn{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
+.log-time{color:#806c73}.log-tag{color:var(--pink2);font-weight:bold}.log-slot{color:#d6a08d}.log-uid{color:#8fdcf0}
+.level-WARNING{color:var(--yellow)}.level-ERROR{color:var(--red)}
+.file-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid var(--line);border-radius:12px;margin-top:9px;background:#ffffff05;transition:.2s}
+.file-row:hover{border-color:var(--pink);transform:translateX(3px)}
+.file-name{font:11px var(--mono);font-weight:bold}.file-left{display:flex;align-items:center;gap:10px}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff0d;font-size:11px;color:var(--muted)}
+.switch-row input{accent-color:var(--pink);width:17px;height:17px}
+.empty{padding:30px;text-align:center;color:var(--muted);font:10px var(--mono)}
+.connection-box{padding:12px;border-radius:11px;background:#ffffff06;border:1px solid var(--line);font:10px/1.8 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+#toast{position:fixed;right:17px;bottom:18px;z-index:9998;max-width:calc(100% - 34px);padding:13px 16px;border-radius:12px;background:#301b24f5;border:1px solid var(--pink);box-shadow:0 0 25px #ff5b9d25;font-size:11px;opacity:0;transform:translateY(15px);pointer-events:none;transition:.25s}
+#toast.show{opacity:1;transform:none}
+.footer{text-align:center;padding:24px 8px;color:#806c73;font:9px var(--mono);letter-spacing:2px}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){
+ .app{padding:10px}.topbar{top:5px;padding:11px}.brand-logo{width:40px;height:40px}
+ .brand-title{font-size:13px}.brand-sub{font-size:8px}.top-right{gap:5px}
+ .status-pill{padding:7px 8px;font-size:8px}.nav{margin:11px 0;padding:7px}
+ .nav-btn{padding:10px 12px;font-size:10px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .kpi{padding:13px;min-height:104px}.kpi-value{font-size:20px}
+ .grid2{grid-template-columns:1fr}.card{padding:14px}.page-title{font-size:19px}
+ .console{height:390px;font-size:9px}.control-row .btn{flex:1}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="ambient"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+<div id="loader"><div class="loader-inner"><div class="loader-logo">XIRUS</div><div class="loader-ring"></div><div class="loader-caption">CONNECTING TO BACKEND</div></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div class="app">
+<header class="glass topbar">
+ <div class="brand"><div class="brand-logo">X</div><div><div class="brand-title">XIRUS <span>MODZ</span></div><div class="brand-sub">V6 · PREMIUM CONTROL CENTER</div></div></div>
+ <div class="top-right">
+  <div class="status-pill"><span id="connectionDot" class="dot offline"></span><span id="connectionText">CONNECTING</span></div>
+  <div class="status-pill" id="headerBatch">BATCH #—</div>
+ </div>
+</header>
+
+<nav class="glass nav" aria-label="Main navigation">
+ <button class="nav-btn active" data-page="overview">🏠 Overview</button>
+ <button class="nav-btn" data-page="engine">⚡ Engine</button>
+ <button class="nav-btn" data-page="slots">🎮 Slots</button>
+ <button class="nav-btn" data-page="generator">👤 Generator</button>
+ <button class="nav-btn" data-page="console">🖥️ Console</button>
+ <button class="nav-btn" data-page="files">📁 Files</button>
+ <button class="nav-btn" data-page="settings">⚙️ Settings</button>
+</nav>
+
+<main>
+<section class="page active" id="page-overview">
+ <div class="page-heading"><div><div class="page-title">System <span>Overview</span></div><div class="page-desc">Live values read from your Flask backend.</div></div><span class="pill">✦ XIRUS V6</span></div>
+ <div class="kpis">
+  <div class="glass kpi"><span class="kpi-icon">👤</span><div class="kpi-label">TOTAL GENERATED</div><div class="kpi-value" id="kTotal">—</div></div>
+  <div class="glass kpi"><span class="kpi-icon">📦</span><div class="kpi-label">REMAIN QUEUE</div><div class="kpi-value pink" id="kRemain">—</div></div>
+  <div class="glass kpi"><span class="kpi-icon">✅</span><div class="kpi-label">COMPLETED IDS</div><div class="kpi-value green" id="kDone">—</div></div>
+  <div class="glass kpi"><span class="kpi-icon">⚠️</span><div class="kpi-label">FAILED IDS</div><div class="kpi-value red" id="kFailed">—</div></div>
+  <div class="glass kpi"><span class="kpi-icon">🎯</span><div class="kpi-label">MATCHES COMPLETED</div><div class="kpi-value brown" id="kMatches">—</div></div>
+ </div>
+ <div class="grid2" style="margin-top:14px">
+  <div class="glass card"><div class="card-title">⚡ RUNNER STATUS <span class="pill" id="overviewState">—</span></div><div class="stat-list">Batch number: <strong id="overviewBatch">—</strong><br>Active IDs: <strong id="countActive">—</strong><br>Available queue: <strong id="countAvailable">—</strong><br>Uptime: <strong id="uptime">—</strong></div><div class="divider"></div><button class="btn btn-primary" data-go="engine">Open engine →</button></div>
+  <div class="glass card"><div class="card-title">👤 GENERATOR STATUS <span class="pill" id="overviewGenerator">—</span></div><div class="stat-list">Region: <strong id="genRegion">—</strong><br>Prefix: <strong id="genPrefix">—</strong><br>Proxy pool: <strong id="proxyCount">—</strong><br>Session generated: <strong id="genSession">—</strong><br>Attempts: <strong id="genAttempts">—</strong></div><div class="divider"></div><button class="btn" data-go="generator">View generator →</button></div>
+ </div>
+ <div class="glass card"><div class="card-title">🎮 LIVE SLOT SNAPSHOT <span class="pill">2 SLOT CONFIG</span></div><div id="overviewSlots" class="stat-list">Waiting for backend…</div></div>
+</section>
+
+<section class="page" id="page-engine">
+ <div class="page-heading"><div><div class="page-title">Engine <span>Control</span></div><div class="page-desc">Commands are sent to POST /api/control.</div></div><span class="pill">CONTROL PANEL</span></div>
+ <div class="glass card"><div class="card-title">🚀 RUNNER ACTIONS</div><div class="control-row">
+  <button class="btn btn-primary" data-action="start">▶ START</button><button class="btn" data-action="pause">⏸ PAUSE</button><button class="btn btn-success" data-action="resume">↻ RESUME</button><button class="btn btn-danger" data-action="stop">■ STOP</button>
+ </div><div class="divider"></div><div class="stat-list">Current state: <strong id="engineState">—</strong><br>Batch: <strong id="engineBatch">—</strong><br>Matches started: <strong id="matchesStarted">—</strong><br>Matches joined: <strong id="matchesJoined">—</strong><br>Matches completed: <strong id="matchesCompleted">—</strong></div></div>
+ <div class="glass card"><div class="card-title">📍 CURRENT CONFIGURATION</div><div class="stat-list">Map code: <strong id="currentMap">—</strong><br>Matches per ID: <strong id="currentMatches">—</strong></div></div>
+</section>
+
+<section class="page" id="page-slots">
+ <div class="page-heading"><div><div class="page-title">Slot <span>Monitor</span></div><div class="page-desc">Current slot snapshots from runner.snapshot().</div></div><span class="pill">LIVE DATA</span></div>
+ <div class="grid2" id="slotsGrid"><div class="glass empty">Waiting for slot data…</div></div>
+</section>
+
+<section class="page" id="page-generator">
+ <div class="page-heading"><div><div class="page-title">Guest <span>Generator</span></div><div class="page-desc">Status and controls from guest_gen.status().</div></div><span class="pill">GENERATOR</span></div>
+ <div class="glass card"><div class="card-title">GENERATOR STATE <span class="pill" id="generatorState">—</span></div><div class="control-row"><button class="btn btn-primary" data-action="toggle_guest_gen" id="toggleGenerator">⏯ Toggle generator</button></div><div class="divider"></div><div class="stat-list">Running: <strong id="genRunning">—</strong><br>Paused: <strong id="genPaused">—</strong><br>Region: <strong id="genRegionPage">—</strong><br>Name prefix: <strong id="genPrefixPage">—</strong><br>Proxy pool: <strong id="genProxyPage">—</strong><br>Buffer target: <strong id="genBuffer">—</strong><br>Session generated: <strong id="genSessionPage">—</strong><br>Total attempts: <strong id="genAttemptsPage">—</strong></div></div>
+ <div class="glass card"><div class="card-title">QUEUE COUNTS</div><div class="stat-list">Total: <strong id="qTotal">—</strong><br>Remaining: <strong id="qRemain">—</strong><br>Available: <strong id="qAvailable">—</strong><br>Active: <strong id="qActive">—</strong></div></div>
+</section>
+
+<section class="page" id="page-console">
+ <div class="page-heading"><div><div class="page-title">Live <span>Console</span></div><div class="page-desc">GET /api/logs · refreshed independently.</div></div><span class="pill" id="logCount">0 LOGS</span></div>
+ <div class="glass card"><div class="control-row" style="justify-content:space-between;margin-bottom:13px"><div class="control-row">
+  <button class="btn active" data-tag="ALL">ALL</button><button class="btn" data-tag="MATCH">MATCH</button><button class="btn" data-tag="GUEST-GEN">GUEST GEN</button>
+ </div><button class="btn" id="scrollLogs">↓ Latest</button></div><div class="console" id="logBox"><div class="empty">Waiting for logs…</div></div></div>
+</section>
+
+<section class="page" id="page-files">
+ <div class="page-heading"><div><div class="page-title">Data <span>Files</span></div><div class="page-desc">Downloads use the existing Flask route /api/download/&lt;kind&gt;.</div></div><span class="pill">JSON EXPORTS</span></div>
+ <div class="glass card"><div class="card-title">📁 AVAILABLE FILES</div>
+  <div class="file-row"><div class="file-left"><span>📄</span><span class="file-name">total.json</span></div><a class="btn btn-primary" href="/api/download/total">↓ Download</a></div>
+  <div class="file-row"><div class="file-left"><span>📄</span><span class="file-name">remain.json</span></div><a class="btn btn-primary" href="/api/download/remain">↓ Download</a></div>
+  <div class="file-row"><div class="file-left"><span>📄</span><span class="file-name">done.json</span></div><a class="btn btn-primary" href="/api/download/done">↓ Download</a></div>
+  <div class="file-row"><div class="file-left"><span>📄</span><span class="file-name">failed.json</span></div><a class="btn btn-primary" href="/api/download/failed">↓ Download</a></div>
+ </div>
+</section>
+
+<section class="page" id="page-settings">
+ <div class="page-heading"><div><div class="page-title">Engine <span>Settings</span></div><div class="page-desc">Uses the backend's existing update_config action.</div></div><span class="pill">CONFIGURATION</span></div>
+ <div class="glass card"><div class="card-title">🎮 RUNNER CONFIG</div>
+  <div class="field" style="margin-bottom:14px"><label for="mapInput">CRAFTLAND MAP CODE (36 CHARACTERS)</label><input class="input" id="mapInput" autocomplete="off" placeholder="Enter map code or supported map URL"></div>
+  <div class="field" style="margin-bottom:15px"><label for="matchesInput">MATCHES PER ID (1–100)</label><input class="input" id="matchesInput" type="number" min="1" max="100" value="20"></div>
+  <div class="divider"></div><div class="card-title">🧾 LOG PREFERENCES</div>
+  <label class="switch-row">Guest generator logs <input type="checkbox" id="guestLogs"></label>
+  <label class="switch-row">Match logs <input type="checkbox" id="matchLogs"></label>
+  <label class="switch-row">Debug mode <input type="checkbox" id="debugMode"></label>
+  <div class="divider"></div><button class="btn btn-primary" id="saveConfig">✦ APPLY CONFIGURATION</button>
+  <div class="card-sub" style="margin-top:10px">The backend validates the map code and clamps matches per ID to 1–100.</div>
+ </div>
+ <div class="glass card"><div class="card-title">🔌 API CONNECTION</div><div class="connection-box">GET /api/state<br>GET /api/logs?tag=ALL&amp;limit=250<br>POST /api/control<br>GET /api/download/&lt;kind&gt;<br><br><span id="apiHealth">Checking API…</span></div></div>
+</section>
+</main>
+<footer class="footer">✦ XIRUS MODZ V6 · DARK CHOCOLATE / NEON PINK ✦</footer>
+</div>
+
+<script>
+"use strict";
+
+/* API contract is matched to main.py:
+   /api/state -> counts, guest_gen, runner, log_flags
+   /api/logs -> logs[]
+   /api/control -> start/pause/resume/stop/toggle_guest_gen/update_config
+*/
+const API = {state:"/api/state",logs:"/api/logs",control:"/api/control"};
+const $ = id => document.getElementById(id);
+let activePage="overview", logTag="ALL", lastLogSignature="";
+let stateBusy=false, logsBusy=false, toastTimer=null, loaderHidden=false, configDirty=false;
+let lastState=null;
+
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function setText(id,value,fallback="—"){const el=$(id);if(el)el.textContent=value??fallback;}
+function numberText(v){return Number(v??0).toLocaleString();}
+function toast(message){
+ const el=$("toast");el.textContent=message;el.classList.add("show");
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3000);
+}
+function hideLoader(){
+ if(loaderHidden)return;loaderHidden=true;
+ setTimeout(()=>$("loader").classList.add("hide"),250);
+}
+async function apiFetch(url,options={},timeout=10000){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),timeout);
+ try{
+  const response=await fetch(url,{cache:"no-store",...options,signal:controller.signal});
+  const raw=await response.text();
+  let data={};
+  try{data=raw?JSON.parse(raw):{};}catch{throw new Error("Backend returned non-JSON response (HTTP "+response.status+")");}
+  if(!response.ok || data.ok===false)throw new Error(data.error||data.message||("HTTP "+response.status));
+  return data;
+ }finally{clearTimeout(timer);}
+}
+function setConnection(ok,message){
+ const dot=$("connectionDot");dot.classList.toggle("offline",!ok);
+ setText("connectionText",message);
+ setText("apiHealth",ok?"API reachable · latest state received":"API unavailable · "+message);
+}
+function showPage(name){
+ const page=$("page-"+name);if(!page)return;
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ page.classList.add("active");activePage=name;
+ history.replaceState(null,"","#"+name);
+ window.scrollTo({top:0,behavior:"smooth"});
+ if(name==="console")pollLogs(true);
+ if(name==="slots")renderSlots(lastState?.runner?.slots||[]);
+}
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.go)));
+const initial=location.hash.slice(1);if(initial&&$("page-"+initial))showPage(initial);
+
+function animateNumber(id,value){
+ const el=$(id);if(!el)return;
+ const target=Number(value??0);
+ if(!Number.isFinite(target)){el.textContent="—";return;}
+ const old=Number(el.dataset.value??target);
+ el.dataset.value=String(target);
+ if(old===target){el.textContent=numberText(target);return;}
+ const start=performance.now(),duration=420;
+ function tick(now){
+  const p=Math.min(1,(now-start)/duration),e=1-Math.pow(1-p,3);
+  el.textContent=numberText(Math.round(old+(target-old)*e));
+  if(p<1)requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+}
+function formatUptime(seconds){
+ let s=Math.max(0,Math.floor(Number(seconds)||0));
+ const h=Math.floor(s/3600);s%=3600;
+ const m=Math.floor(s/60);s%=60;
+ return [h,m,s].map(n=>String(n).padStart(2,"0")).join(":");
+}
+function renderSlots(slots){
+ const grid=$("slotsGrid");
+ if(!Array.isArray(slots)||!slots.length){
+  grid.innerHTML='<div class="glass empty">No slot entries returned by the backend.</div>';
+  setText("overviewSlots","No slot data returned.");return;
+ }
+ let overview="";
+ grid.innerHTML=slots.map(s=>{
+  const done=Number(s.completed_count)||0,target=Number(s.target_matches)||0;
+  const pct=target?Math.min(100,Math.round(done/target*100)):0;
+  overview+=`${esc(s.slot_id)} · ${esc(s.status)} · ${pct}%<br>`;
+  return `<article class="glass slot-card">
+   <div class="slot-head"><span class="slot-name">🎮 ${esc(s.slot_id)}</span><span class="pill">${esc(s.status)}</span></div>
+   <div class="slot-meta">UID: <strong>${esc(s.uid||"—")}</strong><br>Nickname: <strong>${esc(s.nickname||"—")}</strong><br>Stage: <strong>${esc(s.stage||"—")}</strong><br>Current match: <strong>${esc(s.current_match??0)}</strong></div>
+   <div class="progress"><div class="progress-fill" style="width:${pct}%"></div></div>
+   <div class="slot-foot"><span>${done}/${target} completed</span><span>${pct}%</span></div>
+   <div class="slot-meta">Joined: ${esc(s.joined_count??0)} · Last event: ${esc(s.last_event||"—")}${s.last_error?`<br><span class="red">Last error: ${esc(s.last_error)}</span>`:""}</div>
+   </article>`;
+ }).join("");
+ $("overviewSlots").innerHTML=overview;
+}
+function renderState(d){
+ lastState=d;
+ const c=d.counts||{},g=d.guest_gen||{},r=d.runner||{},flags=d.log_flags||{};
+ setText("headerBatch","BATCH #"+(r.batch_number??0));
+ setText("overviewState",r.state||"UNKNOWN");setText("engineState",r.state||"UNKNOWN");
+ setText("overviewBatch",r.batch_number??0);setText("engineBatch",r.batch_number??0);
+ setText("countActive",numberText(c.active));setText("countAvailable",numberText(c.available));
+ setText("uptime",formatUptime(r.uptime_seconds));
+ animateNumber("kTotal",c.total);animateNumber("kRemain",c.remain);
+ animateNumber("kDone",c.done);animateNumber("kFailed",c.failed);
+ animateNumber("kMatches",r.total_matches_completed);
+ setText("matchesStarted",numberText(r.total_matches_started));
+ setText("matchesJoined",numberText(r.total_matches_joined));
+ setText("matchesCompleted",numberText(r.total_matches_completed));
+ setText("currentMap",r.map_code||"—");setText("currentMatches",r.matches_per_id??"—");
+ setText("genRegion",g.region);setText("genPrefix",g.prefix);setText("proxyCount",numberText(g.proxy_pool));
+ setText("genSession",numberText(g.generated_session));setText("genAttempts",numberText(g.attempts));
+ const genState=g.running?(g.paused?"PAUSED":"RUNNING"):"STOPPED";
+ setText("overviewGenerator",genState);setText("generatorState",genState);
+ setText("genRunning",String(!!g.running));setText("genPaused",String(!!g.paused));
+ setText("genRegionPage",g.region);setText("genPrefixPage",g.prefix);
+ setText("genProxyPage",numberText(g.proxy_pool));setText("genBuffer",g.buffer_target??"—");
+ setText("genSessionPage",numberText(g.generated_session));setText("genAttemptsPage",numberText(g.attempts));
+ setText("qTotal",numberText(c.total));setText("qRemain",numberText(c.remain));
+ setText("qAvailable",numberText(c.available));setText("qActive",numberText(c.active));
+ $("toggleGenerator").textContent=!g.running?"Use START to launch generator":(g.paused?"▶ Resume generator":"⏸ Pause generator");
+ $("toggleGenerator").disabled=!g.running;
+ if(!configDirty){
+  if(document.activeElement!==$("mapInput"))$("mapInput").value=r.map_code||"";
+  if(document.activeElement!==$("matchesInput"))$("matchesInput").value=r.matches_per_id??20;
+  $("guestLogs").checked=!!flags.guest_gen_logs;
+  $("matchLogs").checked=!!flags.match_logs;
+  $("debugMode").checked=!!flags.debug;
+ }
+ renderSlots(r.slots||[]);
+}
+async function pollState(){
+ if(stateBusy)return;stateBusy=true;
+ try{
+  const d=await apiFetch(API.state,{},10000);
+  if(!d||d.ok!==true)throw new Error("Unexpected /api/state response");
+  renderState(d);setConnection(true,"CONNECTED");
+ }catch(e){
+  setConnection(false,e.name==="AbortError"?"request timed out":e.message);
+ }finally{
+  stateBusy=false;hideLoader();
+ }
+}
+async function pollLogs(force=false){
+ if(logsBusy)return;logsBusy=true;
+ try{
+  const q=new URLSearchParams({tag:logTag,limit:"250"});
+  const d=await apiFetch(API.logs+"?"+q.toString(),{},10000);
+  const logs=Array.isArray(d.logs)?d.logs:[];
+  const signature=JSON.stringify(logs);
+  setText("logCount",logs.length+" LOGS");
+  if(force||signature!==lastLogSignature){
+   const box=$("logBox"),nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<45;
+   lastLogSignature=signature;
+   box.innerHTML=logs.map(l=>`<div class="log-line level-${esc(l.level)}">
+    <span class="log-time">[${esc(l.time)}]</span>
+    <span class="log-tag">[${esc(l.tag)}]</span>
+    ${l.slot?`<span class="log-slot">[${esc(l.slot)}]</span>`:""}
+    ${l.uid?`<span class="log-uid">[${esc(l.uid)}]</span>`:""}
+    <span>${esc(l.message)}</span></div>`).join("")||'<div class="empty">No logs for this filter yet.</div>';
+   if(nearBottom||force)box.scrollTop=box.scrollHeight;
+  }
+ }catch(e){
+  if(activePage==="console"&&$("logBox").children.length===0)
+   $("logBox").innerHTML='<div class="empty">Could not load logs: '+esc(e.message)+'</div>';
+ }finally{logsBusy=false;}
+}
+document.querySelectorAll("[data-tag]").forEach(b=>b.addEventListener("click",()=>{
+ logTag=b.dataset.tag;lastLogSignature="";
+ document.querySelectorAll("[data-tag]").forEach(x=>x.classList.toggle("active",x===b));
+ pollLogs(true);
+}));
+$("scrollLogs").addEventListener("click",()=>{$("logBox").scrollTop=$("logBox").scrollHeight;});
+async function sendAction(action){
+ const buttons=[...document.querySelectorAll("[data-action]")];
+ buttons.forEach(b=>b.disabled=true);
+ try{
+  const d=await apiFetch(API.control,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action})},20000);
+  toast("✓ "+(d.message||("Command accepted: "+action)));
+  await pollState();
+ }catch(e){toast("Control failed: "+e.message);}
+ finally{buttons.forEach(b=>b.disabled=false);}
+}
+document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>sendAction(b.dataset.action)));
+
+function normalizedMapCode(raw){
+ let value=String(raw||"").trim();
+ value=value.replace(/^#?FREEFIRE/i,"").split("/")[0].trim();
+ return value;
+}
+document.querySelectorAll("#mapInput,#matchesInput,#guestLogs,#matchLogs,#debugMode").forEach(el=>el.addEventListener("input",()=>{configDirty=true;}));
+$("saveConfig").addEventListener("click",async()=>{
+ const map_code=normalizedMapCode($("mapInput").value);
+ const matches_per_id=Number($("matchesInput").value);
+ if(map_code.length!==36){toast("Map code must be exactly 36 characters.");return;}
+ if(!Number.isInteger(matches_per_id)||matches_per_id<1||matches_per_id>100){toast("Matches per ID must be between 1 and 100.");return;}
+ const payload={action:"update_config",map_code,matches_per_id,
+  guest_gen_logs:$("guestLogs").checked,
+  match_logs:$("matchLogs").checked,
+  debug:$("debugMode").checked};
+ $("saveConfig").disabled=true;
+ try{
+  const d=await apiFetch(API.control,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)},15000);
+  configDirty=false;
+  toast("✓ "+(d.message||"Settings updated."));
+  await pollState();
+ }catch(e){toast("Settings update failed: "+e.message);}
+ finally{$("saveConfig").disabled=false;}
+});
+
+/* Independent polling avoids a slow log response blocking state updates. */
+pollState();
+pollLogs(true);
+setInterval(pollState,1500);
+setInterval(()=>{if(activePage==="console")pollLogs();},1800);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){pollState();if(activePage==="console")pollLogs(true);}});
+window.addEventListener("online",pollState);
+</script>
+</body>
+</html>
